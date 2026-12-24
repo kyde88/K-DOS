@@ -26,6 +26,8 @@ fi
 
 git -C "$UPSTREAM_DIR" fetch --filter=blob:none origin main
 git -C "$UPSTREAM_DIR" checkout --detach "$PIN"
+git -C "$UPSTREAM_DIR" reset --hard "$PIN"
+git -C "$UPSTREAM_DIR" clean -fd
 
 python3 "$ROOT/branding/k-dos/android/apply-kdos-android.py" \
   "$UPSTREAM_DIR" --repo-root "$ROOT"
