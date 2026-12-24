@@ -4,7 +4,7 @@
 
 K-DOS is a customized iOS build configuration based on [DOSPad](https://github.com/litchie/dospad), which ports [DOSBox](https://www.dosbox.com/) to iOS using SDL. This repository contains the K-DOS branding, keyboard layouts, emulator configuration, theme scenes, artwork generator, source-patching script and build workflow.
 
-> **Project status:** source and build instructions only. This repository does not publish an IPA, an app archive or an installable binary. The iOS workflow builds and validates the app bundle on GitHub Actions, then discards the runner output.
+> **Project status:** source and build instructions only. The iOS workflow builds and validates the app bundle on GitHub Actions, then discards the runner output. A separate native Android port is now in development; no APK or AAB is published yet.
 
 ## What K-DOS includes
 
@@ -27,6 +27,7 @@ K-DOS is a general-purpose DOS environment. It does not include DOS games, opera
 | `branding/k-dos/apply-source-patches.py` | Applies K-DOS source changes to a DOSPad checkout |
 | `branding/k-dos/theme-palette.json` | K-DOS color palette |
 | `branding/k-dos/README.md` | Additional implementation and asset notes |
+| `android/` | Android port architecture, pinned DOSBox/SDL2 base and upstream license notes (in development) |
 
 The DOSPad source tree is fetched from the upstream repository at build time; it is not vendored in this repository.
 
@@ -95,7 +96,7 @@ xcodebuild \
 
 The build output is an **unsigned `.app` bundle**, not an installable IPA. Installing on a physical iPhone requires signing with a certificate and provisioning profile valid for that device. This repository intentionally does not distribute signing credentials or a prebuilt IPA.
 
-**Platform status:** this repository currently contains the iOS build only. An Android APK is not available here yet.
+**Android status:** an Android-native port is being developed separately from the iOS Xcode project. Its selected DOSBox/SDL2 base, Android build targets and upstream licensing notes are documented in [`android/README.md`](android/README.md). No Android APK or AAB is available yet.
 
 ## Licensing and third-party components
 
@@ -104,6 +105,7 @@ K-DOS is built on the upstream DOSPad/DOSBox project. The [DOSPad README](https:
 - Preserve upstream copyright and license notices when using or modifying the upstream source.
 - Review the upstream and component licenses before redistributing a modified build.
 - Do not redistribute DOSPad assets unless you have permission from their rights holders.
+- The Android port uses a separate GPL-2.0 Android DOSBox/SDL2 base. See [`android/UPSTREAM-NOTICES.md`](android/UPSTREAM-NOTICES.md) and retain all notices and corresponding source when distributing Android binaries.
 - The K-DOS artwork generator creates original K-DOS-themed artwork; the K-DOS wordmark is not the Microsoft MS-DOS logo.
 - This project is not affiliated with or endorsed by Microsoft, the DOSBox Team or the DOSPad author.
 
