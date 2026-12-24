@@ -1,0 +1,111 @@
+name: K-DOS Android Build (debug, no public artifact by default)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "android/**"
+      - "branding/k-dos/android/**"
+      - "branding/k-dos/theme-palette.json"
+      - ".github/workflows/kdos-android-build.yml"
+  workflow_dispatch:
+    inputs:
+      upload_debug_apk:
+        description: "Upload the debug APK as a temporary GitHub Actions artifact"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kdos-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout K-DOS source
+        uses: actions/checkout@v7
+
+      - name: Install host build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nasm fonts-dejavu-core
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+
+      - name: Install Android SDK, NDK and CMake
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37.0" \
+                     "build-tools;37.0.0" \
+                     "cmake;3.31.6" \
+                     "ndk;30.0.16248370"
+
+      - name: Install Python image dependency
+        run: python3 -m pip install --user Pillow
+
+      - name: Build K-DOS Android debug APK
+        run: ./android/build-android.sh
+
+      - name: Verify native libraries are 16 KB aligned
+        run: |
+          UPSTREAM_DIR="$GITHUB_WORKSPACE/build/kdos-android-upstream"
+          export WQ_ANDROID_SDK="$ANDROID_SDK_ROOT"
+          export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/30.0.16248370"
+          export WQ_NDK_HOME="$ANDROID_NDK_HOME"
+          . "$UPSTREAM_DIR/toolchain/env.sh"
+          readelf="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            so="$UPSTREAM_DIR/build/android/$abi/libdosbox.so"
+            aligns=$("$readelf" -lW "$so" | awk '$1 == "LOAD" { print $NF }')
+            echo "$abi: $aligns"
+            for a in $aligns; do
+              if (( a < 0x4000 )); then
+                echo "::error::A PT_LOAD segment of $so is aligned to $a; 16 KB is required."
+                exit 1
+              fi
+            done
+          done
+
+      - name: Run Android unit tests
+        run: |
+          UPSTREAM_DIR="$GITHUB_WORKSPACE/build/kdos-android-upstream"
+          "$UPSTREAM_DIR/android/gradlew" --project-dir "$UPSTREAM_DIR/android" \
+            :app:testDebugUnitTest --console=plain
+
+      - name: Verify K-DOS package and ABI contents
+        run: |
+          APK="build/android/kdos-debug.apk"
+          AAPT="$ANDROID_SDK_ROOT/build-tools/37.0.0/aapt"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.kyde88.kdos'"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'K-DOS'"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -l "$APK" | grep -q "lib/$abi/libdosbox.so" \
+              || { echo "::error::Missing native library for $abi"; exit 1; }
+          done
+          unzip -p "$APK" assets/dosbox.conf | grep -F "cycles=max"
+          echo "K-DOS package metadata, DOS configuration and native ABIs verified."
+
+      - name: Upload debug APK only when explicitly requested
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_debug_apk }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: K-DOS-Android-debug-APK
+          path: build/android/kdos-debug.apk
+          if-no-files-found: error
+          retention-days: 1
