@@ -100,11 +100,11 @@ def main() -> int:
     strings = upstream / "android" / "app" / "src" / "main" / "res" / "values" / "strings.xml"
     replace_once(strings, "<string name=\"app_name\">WhereQ-DOSBox</string>",
                  "<string name=\"app_name\">K-DOS</string>")
-    replace_once(strings, "https://github.com/whereq/whereq-dosbox",
-                 "https://github.com/kyde88/K-DOS")
     replace_once(strings,
                  "https://github.com/whereq/whereq-dosbox/blob/main/docs/PRIVACY.md",
                  "https://github.com/kyde88/K-DOS/blob/main/PRIVACY.md")
+    replace_once(strings, "https://github.com/whereq/whereq-dosbox",
+                 "https://github.com/kyde88/K-DOS")
 
     version_file = upstream / "VERSION"
     version_file.write_text("0.1.0.0\n", encoding="utf-8")
