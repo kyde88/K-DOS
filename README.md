@@ -102,10 +102,11 @@ The build output is an **unsigned `.app` bundle**, not an installable IPA. Insta
 
 K-DOS is built on the upstream DOSPad/DOSBox project. The [DOSPad README](https://github.com/litchie/dospad#license) states that its source code is released under GPLv2 and that its bundled images, audio and other assets are copyrighted for personal use and must not be redistributed without written permission.
 
+- The DOSPad/DOSBox-derived source and K-DOS source modifications are subject to GPLv2; the license text is included in [`COPYING`](COPYING).
 - Preserve upstream copyright and license notices when using or modifying the upstream source.
 - Review the upstream and component licenses before redistributing a modified build.
 - Do not redistribute DOSPad assets unless you have permission from their rights holders.
-- The Android port uses a separate GPL-2.0 Android DOSBox/SDL2 base. See [`android/UPSTREAM-NOTICES.md`](android/UPSTREAM-NOTICES.md) and retain all notices and corresponding source when distributing Android binaries.
+- The Android port uses a separate GPL-2.0 Android DOSBox/SDL2 base. See [`android/UPSTREAM-NOTICES.md`](android/UPSTREAM-NOTICES.md) and retain all notices and corresponding source when distributing Android binaries. SDL2 retains its own zlib license.
 - The K-DOS artwork generator creates original K-DOS-themed artwork; the K-DOS wordmark is not the Microsoft MS-DOS logo.
 - This project is not affiliated with or endorsed by Microsoft, the DOSBox Team or the DOSPad author.
 
