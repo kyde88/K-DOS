@@ -30,15 +30,20 @@ git -C "$UPSTREAM_DIR" checkout --detach "$PIN"
 python3 "$ROOT/branding/k-dos/android/apply-kdos-android.py" \
   "$UPSTREAM_DIR" --repo-root "$ROOT"
 
-WQ_ANDROID_SDK="$WQ_ANDROID_SDK"
-if [ -z "$WQ_ANDROID_SDK" ]; then WQ_ANDROID_SDK="$ANDROID_SDK_ROOT"; fi
-if [ -z "$WQ_ANDROID_SDK" ]; then WQ_ANDROID_SDK="$ANDROID_HOME"; fi
+WQ_ANDROID_SDK="$(printenv WQ_ANDROID_SDK 2>/dev/null || true)"
+if [ -z "$WQ_ANDROID_SDK" ]; then
+  WQ_ANDROID_SDK="$(printenv ANDROID_SDK_ROOT 2>/dev/null || true)"
+fi
+if [ -z "$WQ_ANDROID_SDK" ]; then
+  WQ_ANDROID_SDK="$(printenv ANDROID_HOME 2>/dev/null || true)"
+fi
 if [ -z "$WQ_ANDROID_SDK" ] || [ ! -d "$WQ_ANDROID_SDK" ]; then
   echo "Set ANDROID_SDK_ROOT (or WQ_ANDROID_SDK) to a valid Android SDK directory." >&2
   exit 1
 fi
 export WQ_ANDROID_SDK
 
+ANDROID_NDK_HOME="$(printenv ANDROID_NDK_HOME 2>/dev/null || true)"
 if [ -z "$ANDROID_NDK_HOME" ]; then
   ANDROID_NDK_HOME="$WQ_ANDROID_SDK/ndk/30.0.16248370"
 fi
