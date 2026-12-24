@@ -1,0 +1,26 @@
+{
+  "product": "K-DOS Android",
+  "status": "development",
+  "upstream_repository": "https://github.com/whereq/whereq-dosbox",
+  "upstream_commit": "6fdbaed93339b783c6cc491c4b8bbd00c70a22e8",
+  "upstream_version": "1.0.0.28",
+  "upstream_license": "GPL-2.0",
+  "emulator_core": "DOSBox r4305 from Em-DOSBox",
+  "sdl_version": "2.32.10",
+  "android_application_id": "com.kyde88.kdos",
+  "min_sdk": 23,
+  "compile_sdk": 37,
+  "target_sdk": 37,
+  "ndk_version": "30.0.16248370",
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "notes": [
+    "This is an Android-specific native port, not an IPA conversion.",
+    "Retain upstream copyright and license notices and provide corresponding source for distributed binaries.",
+    "Do not bundle copyrighted DOS games or operating-system files.",
+    "The K-DOS Android UI and app overlay are still under development."
+  ]
+}
