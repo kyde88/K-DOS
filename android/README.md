@@ -37,10 +37,48 @@ The upstream project is distributed under GPL-2.0. Its DOSBox and SDL2 notices a
 
 The target API will be rechecked immediately before any Google Play submission. Google Play requires new apps and updates submitted from 31 August 2026 to target Android 16 / API 36 or later; API 37 exceeds that minimum.
 
+## Build the Android prototype
+
+The first automated build pipeline is now in the repository:
+
+- Build script: `android/build-android.sh`
+- Android CI: `.github/workflows/kdos-android-build.yml`
+- K-DOS source overlay: `branding/k-dos/android/apply-kdos-android.py`
+- Original icon generator: `branding/k-dos/android/make-kdos-icons.py`
+- DOS configuration: `android/config/dosbox.conf`
+
+### GitHub Actions
+
+1. Open the **Actions** tab.
+2. Select **K-DOS Android Build (debug, no public artifact by default)**.
+3. Choose **Run workflow**.
+4. Leave `upload_debug_apk` disabled for a build-only validation, or enable it only when you explicitly want a temporary debug APK artifact.
+
+The workflow builds the emulator for all three ABIs, checks 16 KB ELF page alignment, runs the upstream JVM unit tests, verifies the Android application ID and icon label, and validates the DOS configuration. It uploads no binary by default. When explicitly enabled, it uploads a debug-only APK with one-day retention; because this repository is public, treat that artifact as publicly accessible.
+
+### Local Linux / WSL build
+
+Requirements: Git, Python 3 + Pillow, JDK 21, Android SDK, NDK 30.0.16248370, CMake 3.31.6 and NASM.
+
+Set `ANDROID_SDK_ROOT` to the SDK directory, then run:
+
+```bash
+python3 -m pip install Pillow
+./android/build-android.sh
+```
+
+The script downloads the pinned upstream commit, resets the working tree to that exact revision, applies the K-DOS branding, builds SDL2 and DOSBox for the three ABIs, and produces:
+
+```text
+build/android/kdos-debug.apk
+```
+
+This is a debug APK for installation and testing, not a Play Store release. A separate signed release build and an AAB pipeline will be added only after the prototype passes physical-device tests. Never commit a signing keystore or its passwords.
+
 ## Planned milestones
 
-1. **Native prototype:** build an installable debug APK with the K-DOS application ID, label and icon; boot to a clean `C:\\>` prompt.
-2. **K-DOS interface:** adapt the Android layout, CRT frame, screen aperture, colors and on-screen keyboard to the K-DOS visual language.
+1. **Native prototype:** build and install a debug APK with the K-DOS application ID, label and icon; boot to a clean `C:\\>` prompt.
+2. **CRT interface:** add the K-DOS monitor frame and screen aperture to the Android rendering layout. The current first pass applies the palette to the Android controls and launcher; the full CRT presentation is still to be completed.
 3. **Device validation:** test portrait and landscape layouts, touch-to-mouse, keyboard, sound, storage import/export, CPU load and heat on a physical Android phone.
 4. **Release packaging:** produce a signed APK for direct testing and an Android App Bundle (AAB) for Google Play. Signing keys remain private and are never committed.
 
@@ -54,4 +92,4 @@ The target API will be rechecked immediately before any Google Play submission. 
 
 ## Current limitation
 
-This folder documents and pins the Android engineering base. The K-DOS-specific Android app overlay, automated build workflow and installable APK are not yet complete.
+The Android scripts and build workflow are now present, but the first APK has not yet been built and installed on a physical device. The CRT monitor overlay, final touch/keyboard adjustments and real-device validation are still required before considering the Android version complete.
