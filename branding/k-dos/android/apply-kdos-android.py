@@ -123,6 +123,41 @@ def main() -> int:
             text = text.replace(old, new)
         path.write_text(text, encoding="utf-8")
 
+    # Keep K-DOS as the visible app identity while retaining explicit
+    # attribution to the upstream Android port in the license screen.
+    launcher = java_root / "GameLauncherView.kt"
+    replace_once(
+        launcher,
+        'return if (name.isNullOrEmpty()) "WhereQ-DOSBox" else "WhereQ-DOSBox $name"',
+        'return if (name.isNullOrEmpty()) "K-DOS" else "K-DOS $name"',
+    )
+
+    licenses = java_root / "LicensesActivity.kt"
+    replace_once(licenses, 'private const val TAG = "whereq-dosbox"',
+                 'private const val TAG = "k-dos"')
+    replace_once(licenses, 'heading("WhereQ-DOSBox is free software")',
+                 'heading("K-DOS is free software")')
+    replace_once(
+        licenses,
+        '"WhereQ-DOSBox is the Android port of DOSBox. The emulator core is " +',
+        '"K-DOS is an Android DOS environment based on the DOSBox r4305 core. " +',
+    )
+    replace_once(
+        licenses,
+        '"the DOSBox r4305 core, imported with its copyright and licence " +',
+        '"The core was imported through WhereQ-DOSBox from Em-DOSBox; its original " +',
+    )
+    replace_once(
+        licenses,
+        '"notices intact, and the porting work on top of it is " +',
+        '"copyright and licence notices remain intact. The Android porting work " +',
+    )
+    replace_once(
+        licenses,
+        '"distributed under the same licence."',
+        '"and K-DOS-specific modifications are distributed under GPLv2."',
+    )
+
     notice = upstream / "android" / "app" / "src" / "main" / "assets" / "NOTICE"
     notice_text = notice.read_text(encoding="utf-8")
     marker = "\n\nK-DOS branding notice\n"
