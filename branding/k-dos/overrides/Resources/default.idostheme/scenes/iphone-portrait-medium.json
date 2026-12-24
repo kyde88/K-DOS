@@ -1,0 +1,126 @@
+{
+  "name": "iphone-portrait-medium",
+  "width": 900,
+  "height": 1600,
+  "nodes": [
+    {
+      "type": "screen",
+      "frame": [
+        82,
+        82,
+        736,
+        552
+      ]
+    },
+    {
+      "type": "keyboard",
+      "frame": [
+        0,
+        1032,
+        900,
+        568
+      ],
+      "layout": "kbd11x6_kdos_portrait"
+    },
+    {
+      "type": "gamepad",
+      "hidden": true,
+      "frame": [
+        0,
+        1032,
+        900,
+        568
+      ]
+    },
+    {
+      "type": "image",
+      "bgcolor": "#050505",
+      "frame": [
+        562,
+        767,
+        164,
+        76
+      ]
+    },
+    {
+      "type": "cycles-label",
+      "frame": [
+        574,
+        773,
+        140,
+        64
+      ]
+    },
+    {
+      "id": "power",
+      "frame": [
+        741,
+        760,
+        86,
+        89
+      ],
+      "bg": "assets/power-button.png",
+      "type": "button",
+      "bg-pressed": "assets/power-button-pressed.png"
+    },
+    {
+      "id": "floppy",
+      "frame": [
+        83,
+        752,
+        310,
+        86
+      ],
+      "bg": "assets/floppy-off.png",
+      "type": "button",
+      "bg-pressed": "assets/floppy-on.png"
+    },
+    {
+      "type": "image",
+      "bg": "assets/kdos-cd-drive.png",
+      "frame": [
+        83,
+        844,
+        310,
+        86
+      ]
+    },
+    {
+      "frame": [
+        740,
+        925,
+        140,
+        70
+      ],
+      "id": "gamepad-toggle",
+      "bg": "assets/gamepad-toggle.png",
+      "type": "button",
+      "bg-pressed": "assets/gamepad-toggle-active.png"
+    },
+    {
+      "id": "mouse-left",
+      "frame": [
+        20,
+        925,
+        140,
+        70
+      ],
+      "bg": "assets/mouse-button-left.png",
+      "type": "button",
+      "bg-pressed": "assets/mouse-button-left-pressed.png"
+    },
+    {
+      "id": "mouse-right",
+      "frame": [
+        160,
+        925,
+        140,
+        70
+      ],
+      "bg": "assets/mouse-button-right.png",
+      "type": "button",
+      "bg-pressed": "assets/mouse-button-right-pressed.png"
+    }
+  ],
+  "background": "assets/kdos-portrait-900x1600.png"
+}

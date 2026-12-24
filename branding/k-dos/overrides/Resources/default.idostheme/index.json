@@ -1,0 +1,12 @@
+{
+  "content-type": "application/x-idostheme",
+  "version": 1,
+  "bgcolor": "#28251D",
+  "keyboard-background": "#B8AA8E",
+  "key-color": "#D6C9A8",
+  "key-bottom-color": "#7C705C",
+  "key-text-color": "#232019",
+  "key-highlight-color": "#EFE3C3",
+  "gamepad-text-color": "#E3D7B5",
+  "gamepad-editing-text-color": "#39FF14"
+}

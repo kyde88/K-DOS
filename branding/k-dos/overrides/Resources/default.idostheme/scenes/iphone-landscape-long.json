@@ -1,0 +1,28 @@
+{
+  "name": "iphone-landscape-long",
+  "width": 1800,
+  "height": 900,
+  "background": "assets/kdos-monitor-1800x900.png",
+  "keyboard": "kbd11x5_kdos_land",
+  "gamepad": "gamepad-landscape-long",
+  "nodes": [
+    {
+      "type": "screen",
+      "frame": [
+        115,
+        90,
+        1570,
+        720
+      ]
+    },
+    {
+      "type": "landbar",
+      "frame": [
+        360,
+        100,
+        1080,
+        64
+      ]
+    }
+  ]
+}
