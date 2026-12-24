@@ -67,7 +67,7 @@ def draw_monitor(size: int, transparent: bool = False) -> Image.Image:
     box(draw, (0.245*s, 0.733*s, 0.755*s, 0.878*s),
         0.018*s, "#AAA69D", "#8D8980", max(1, int(0.005*s)))
 
-    word_font = load_font(max(9, int(s * 0.078)))
+    word_font = load_font(max(7, int(s * 0.060)))
     labels = [("K", "#398B45"), ("-", "#383630"), ("D", "#E43A32"),
               ("O", "#2454D6"), ("S", "#D6A626")]
     widths = [draw.textlength(letter, font=word_font) for letter, _ in labels]
