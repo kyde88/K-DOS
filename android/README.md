@@ -64,7 +64,7 @@ Set `ANDROID_SDK_ROOT` to the SDK directory, then run:
 
 ```bash
 python3 -m pip install Pillow
-./android/build-android.sh
+bash ./android/build-android.sh
 ```
 
 The script downloads the pinned upstream commit, resets the working tree to that exact revision, applies the K-DOS branding, builds SDL2 and DOSBox for the three ABIs, and produces:
