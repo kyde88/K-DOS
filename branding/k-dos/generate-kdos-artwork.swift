@@ -66,45 +66,36 @@ func savePNG(_ rep: NSBitmapImageRep, to url: URL) throws {
 func drawIcon(size: Int) -> NSBitmapImageRep {
     let s = CGFloat(size)
     return bitmap(width: size, height: size) { bounds in
-        NSGradient(colors: [color(0x5D5749), color(0x24231E)])!.draw(in: NSBezierPath(rect: bounds), angle: 90)
+        // Isolated K-DOS CRT monitor: no stand, keyboard or extra objects.
+        NSGradient(colors: [color(0x171815), color(0x050605)])!.draw(in: NSBezierPath(rect: bounds), angle: 90)
 
-        // Monitor stand and base
-        let stem = NSBezierPath()
-        stem.move(to: NSPoint(x: s * 0.43, y: s * 0.20))
-        stem.line(to: NSPoint(x: s * 0.57, y: s * 0.20))
-        stem.line(to: NSPoint(x: s * 0.61, y: s * 0.31))
-        stem.line(to: NSPoint(x: s * 0.39, y: s * 0.31))
-        stem.close()
-        color(0x9E9277).setFill()
-        stem.fill()
-        roundedRect(NSRect(x: s * 0.29, y: s * 0.13, width: s * 0.42, height: s * 0.075), radius: s * 0.025, fill: color(0xC8B99A), stroke: color(0x675E4D), lineWidth: max(1, s * 0.009))
+        // Deep shadow and four-sided warm-grey monitor casing.
+        roundedRect(NSRect(x: s * 0.055, y: s * 0.075, width: s * 0.89, height: s * 0.85),
+                    radius: s * 0.065, fill: color(0x34332E), stroke: color(0x090A08), lineWidth: max(1, s * 0.018))
+        roundedRect(NSRect(x: s * 0.060, y: s * 0.090, width: s * 0.88, height: s * 0.82),
+                    radius: s * 0.060, fill: color(0x85827A), stroke: color(0x45433D), lineWidth: max(1, s * 0.014))
+        roundedRect(NSRect(x: s * 0.073, y: s * 0.105, width: s * 0.854, height: s * 0.79),
+                    radius: s * 0.052, fill: color(0xB8B4AA), stroke: color(0xE0DDD5), lineWidth: max(1, s * 0.008))
 
-        // Beige CRT casing
-        let body = NSRect(x: s * 0.095, y: s * 0.285, width: s * 0.81, height: s * 0.56)
-        roundedRect(body, radius: s * 0.075, fill: color(0xCDBF9F), stroke: color(0x514A3D), lineWidth: max(1, s * 0.018))
-        roundedRect(NSRect(x: s * 0.115, y: s * 0.305, width: s * 0.77, height: s * 0.52), radius: s * 0.06, fill: color(0xB8AA8D), stroke: color(0xE7D9B7), lineWidth: max(1, s * 0.008))
+        // Recessed display, with a dark inner rim and a pure black terminal.
+        roundedRect(NSRect(x: s * 0.112, y: s * 0.292, width: s * 0.776, height: s * 0.548),
+                    radius: s * 0.038, fill: color(0x66635B), stroke: color(0x8B887F), lineWidth: max(1, s * 0.010))
+        roundedRect(NSRect(x: s * 0.130, y: s * 0.310, width: s * 0.740, height: s * 0.512),
+                    radius: s * 0.027, fill: color(0x252721), stroke: color(0x55534C), lineWidth: max(1, s * 0.006))
+        roundedRect(NSRect(x: s * 0.143, y: s * 0.323, width: s * 0.714, height: s * 0.486),
+                    radius: s * 0.020, fill: color(0x020402), stroke: color(0x111711), lineWidth: max(1, s * 0.004))
 
-        // Recessed CRT screen
-        roundedRect(NSRect(x: s * 0.16, y: s * 0.445, width: s * 0.68, height: s * 0.345), radius: s * 0.035, fill: color(0x282821), stroke: color(0x746A55), lineWidth: max(1, s * 0.012))
-        roundedRect(NSRect(x: s * 0.178, y: s * 0.462, width: s * 0.644, height: s * 0.31), radius: s * 0.02, fill: color(0x030704), stroke: color(0x111811), lineWidth: max(1, s * 0.004))
-        drawText("C:\\>", x: s * 0.225, y: s * 0.625, size: s * 0.085, tint: color(0x39FF14))
-        roundedRect(NSRect(x: s * 0.43, y: s * 0.625, width: s * 0.045, height: s * 0.012), radius: s * 0.002, fill: color(0x39FF14))
+        // The DOS prompt and cursor are kept together as requested.
+        drawText("C:\\>*", x: s * 0.185, y: s * 0.675, size: s * 0.095, tint: color(0x39FF14))
 
-        // Brand plate and power LED
-        drawText("K-DOS", x: s * 0.43, y: s * 0.325, size: s * 0.047, tint: color(0x403A2F), bold: true)
-        roundedRect(NSRect(x: s * 0.79, y: s * 0.33, width: s * 0.035, height: s * 0.018), radius: s * 0.008, fill: color(0x39B94A), stroke: color(0x766A53), lineWidth: max(1, s * 0.003))
-
-        // Compact retro keyboard
-        roundedRect(NSRect(x: s * 0.18, y: s * 0.045, width: s * 0.64, height: s * 0.075), radius: s * 0.018, fill: color(0xBFB293), stroke: color(0x4F493C), lineWidth: max(1, s * 0.009))
-        for row in 0..<2 {
-            for col in 0..<10 {
-                let keyW = s * 0.045
-                let keyH = s * 0.018
-                let x = s * 0.205 + CGFloat(col) * s * 0.058
-                let y = s * 0.085 - CGFloat(row) * s * 0.027
-                roundedRect(NSRect(x: x, y: y, width: keyW, height: keyH), radius: s * 0.004, fill: color(0xE0D5B8), stroke: color(0x80745D), lineWidth: max(0.5, s * 0.002))
-            }
-        }
+        // Slightly taller lower bezel with a centered, multicolour K-DOS wordmark.
+        roundedRect(NSRect(x: s * 0.245, y: s * 0.122, width: s * 0.510, height: s * 0.145),
+                    radius: s * 0.018, fill: color(0xAAA69D), stroke: color(0x8D8980), lineWidth: max(1, s * 0.005))
+        drawText("K", x: s * 0.367, y: s * 0.153, size: s * 0.078, tint: color(0x398B45))
+        drawText("-", x: s * 0.425, y: s * 0.153, size: s * 0.078, tint: color(0x383630))
+        drawText("D", x: s * 0.483, y: s * 0.153, size: s * 0.078, tint: color(0xE43A32))
+        drawText("O", x: s * 0.541, y: s * 0.153, size: s * 0.078, tint: color(0x2454D6))
+        drawText("S", x: s * 0.599, y: s * 0.153, size: s * 0.078, tint: color(0xD6A626))
     }
 }
 
