@@ -56,7 +56,7 @@ jobs:
                      "ndk;30.0.16248370"
 
       - name: Build K-DOS Android debug APK
-        run: ./android/build-android.sh
+        run: bash ./android/build-android.sh
 
       - name: Verify native libraries are 16 KB aligned
         run: |
