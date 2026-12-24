@@ -35,7 +35,12 @@ def load_font(size: int, bold: bool = True):
     return ImageFont.load_default()
 
 def box(draw, rect, radius, fill, outline=None, width=1):
-    draw.rounded_rectangle(rect, radius=radius, fill=fill, outline=outline, width=width)
+    # Pillow versions on Ubuntu runners differ in how float rectangles are
+    # rounded internally. Normalize every edge to an integer pixel first.
+    coords = tuple(int(round(value)) for value in rect)
+    radius_px = max(0, int(round(radius)))
+    draw.rounded_rectangle(coords, radius=radius_px, fill=fill,
+                            outline=outline, width=width)
 
 def draw_monitor(size: int, transparent: bool = False) -> Image.Image:
     s = size
