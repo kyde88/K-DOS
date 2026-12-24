@@ -1,0 +1,19 @@
+{
+  "product": "K-DOS",
+  "visual_style": "1990s beige CRT PC",
+  "palette": {
+    "monitor_bezel": "#C8B99B",
+    "monitor_shadow": "#8D8069",
+    "screen_background": "#050805",
+    "phosphor_green": "#39FF14",
+    "warm_grey": "#B8B4AA",
+    "keyboard_beige": "#D2C6AA",
+    "dark_text": "#222222",
+    "accent_amber": "#D6A64B"
+  },
+  "notes": [
+    "Use original artwork only.",
+    "Do not use Microsoft or MS-DOS logos without permission.",
+    "Keep emulator behavior and DOS configuration unchanged."
+  ]
+}
