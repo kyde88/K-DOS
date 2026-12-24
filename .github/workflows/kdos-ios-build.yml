@@ -1,0 +1,165 @@
+name: K-DOS iOS Build (no IPA release)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - k-dos/branding-base
+    paths:
+      - "branding/k-dos/**"
+      - ".github/workflows/kdos-ios-build.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout K-DOS customization
+        uses: actions/checkout@v4
+
+      - name: Download DOSPad source
+        run: |
+          git clone --depth 1 https://github.com/litchie/dospad.git dospad-source
+
+      - name: Apply K-DOS theme, artwork and identifiers
+        run: |
+          cp branding/k-dos/overrides/Resources/configs/colortheme.json dospad-source/Resources/configs/colortheme.json
+          cp branding/k-dos/overrides/Resources/configs/dospad.cfg dospad-source/Resources/configs/dospad.cfg
+          cp branding/k-dos/overrides/Resources/configs/kbd11x5_kdos_land.json dospad-source/Resources/configs/kbd11x5_kdos_land.json
+          cp branding/k-dos/overrides/Resources/configs/kbd11x5_kdos_land_fn.json dospad-source/Resources/configs/kbd11x5_kdos_land_fn.json
+          cp branding/k-dos/overrides/Resources/configs/kbd11x6_kdos_portrait.json dospad-source/Resources/configs/kbd11x6_kdos_portrait.json
+          cp branding/k-dos/overrides/Resources/configs/kbd11x6_kdos_portrait_fn.json dospad-source/Resources/configs/kbd11x6_kdos_portrait_fn.json
+          cp branding/k-dos/overrides/Resources/default.idostheme/index.json dospad-source/Resources/default.idostheme/index.json
+          cp branding/k-dos/overrides/Resources/default.idostheme/scenes/iphone-landscape-short.json dospad-source/Resources/default.idostheme/scenes/iphone-landscape-short.json
+          cp branding/k-dos/overrides/Resources/default.idostheme/scenes/iphone-landscape-medium.json dospad-source/Resources/default.idostheme/scenes/iphone-landscape-medium.json
+          cp branding/k-dos/overrides/Resources/default.idostheme/scenes/iphone-landscape-long.json dospad-source/Resources/default.idostheme/scenes/iphone-landscape-long.json
+          cp branding/k-dos/overrides/Resources/default.idostheme/scenes/iphone-portrait-medium.json dospad-source/Resources/default.idostheme/scenes/iphone-portrait-medium.json
+          cp branding/k-dos/overrides/Resources/default.idostheme/scenes/iphone-portrait-tall.json dospad-source/Resources/default.idostheme/scenes/iphone-portrait-tall.json
+          cp branding/k-dos/overrides/Resources/Settings.bundle/Root.plist dospad-source/Resources/Settings.bundle/Root.plist
+          swift branding/k-dos/generate-kdos-artwork.swift dospad-source
+          python3 branding/k-dos/apply-source-patches.py dospad-source
+          plutil -lint dospad-source/Resources/Settings.bundle/Root.plist
+          python3 -m json.tool dospad-source/Resources/configs/kbd11x5_kdos_land.json >/dev/null
+          python3 -m json.tool dospad-source/Resources/configs/kbd11x5_kdos_land_fn.json >/dev/null
+          python3 -m json.tool dospad-source/Resources/configs/kbd11x6_kdos_portrait.json >/dev/null
+          python3 -m json.tool dospad-source/Resources/configs/kbd11x6_kdos_portrait_fn.json >/dev/null
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config_dir = Path("dospad-source/Resources/configs")
+          if "CGFloat zoomFactor = 1.06;" not in Path("dospad-source/dospad/Main/DPEmulatorViewController.m").read_text():
+              raise SystemExit("Both orientations must use the shared zoomed DOS screen.")
+          artwork_source = Path("branding/k-dos/generate-kdos-artwork.swift").read_text()
+          if "let caseBottom: CGFloat = 990" not in artwork_source:
+              raise SystemExit("Portrait lower CRT panel was not extended.")
+          if "y: h - 765" not in artwork_source:
+              raise SystemExit("Portrait K-DOS logo was not lowered.")
+          if "let glass = h * 0.05" not in artwork_source or "size: h * 0.028" not in artwork_source:
+              raise SystemExit("Landscape bezel or lower K-DOS wordmark dimensions were not updated.")
+          keyboard_source = Path("dospad-source/dospad/Views/KeyboardView.m").read_text()
+          if "UIColor.whiteColor" not in keyboard_source:
+              raise SystemExit("Keyboard handle is not configured in white.")
+          main = json.loads((config_dir / "kbd11x5_kdos_land.json").read_text())
+          fn = json.loads((config_dir / "kbd11x5_kdos_land_fn.json").read_text())
+          caps = next((k for k in main if k.get("scancode") == "key-caps-lock"), None)
+          letter_a = next((k for k in main if k.get("scancode") == "key-a"), None)
+          if not caps or not letter_a or float(caps["x"]) >= float(letter_a["x"]):
+              raise SystemExit("K-DOS main keyboard must show CAPS immediately before A.")
+          if any(k.get("scancode") == "key-caps-lock" for k in fn):
+              raise SystemExit("K-DOS FN layer must not contain Caps Lock.")
+          portrait = Path("dospad-source/Resources/configs")
+          p_main = json.loads((portrait / "kbd11x6_kdos_portrait.json").read_text())
+          p_fn = json.loads((portrait / "kbd11x6_kdos_portrait_fn.json").read_text())
+          p_caps = next((k for k in p_main if k.get("scancode") == "key-caps-lock"), None)
+          p_a = next((k for k in p_main if k.get("scancode") == "key-a"), None)
+          p_grave = next((k for k in p_fn if k.get("scancode") == "key-grave"), None)
+          if not p_caps or not p_a or float(p_caps["x"]) >= float(p_a["x"]):
+              raise SystemExit("Portrait keyboard must put CAPS immediately before A.")
+          if not p_grave or any(k.get("scancode") == "key-caps-lock" for k in p_fn):
+              raise SystemExit("Portrait FN layer must put the grave key in the former Caps position.")
+          l_fn = json.loads((portrait / "kbd11x5_kdos_land_fn.json").read_text())
+          l_shift = next((k for k in l_fn if k.get("scancode") == "key-lshift"), None)
+          if not l_shift or float(l_shift["y"]) > 0.411 or float(l_shift["height"]) < 0.37:
+              raise SystemExit("Landscape FN Shift must fill the former Caps Lock area.")
+          PY
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName K-DOS" dospad-source/Resources/iDOS-Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName K-DOS" dospad-source/Resources/iDOS-Info.plist
+
+          python3 - <<'PY'
+          from pathlib import Path
+          project = Path("dospad-source/dospad.xcodeproj/project.pbxproj")
+          data = project.read_text()
+          if "com.litchie.idos3.thumbnail" not in data or "com.litchie.idos3" not in data:
+              raise SystemExit("Expected upstream bundle identifiers were not found; refusing a blind project rewrite.")
+          data = data.replace("com.litchie.idos3.thumbnail", "com.kyde88.kdos.thumbnail")
+          data = data.replace("com.litchie.idos3", "com.kyde88.kdos")
+          project.write_text(data)
+          PY
+
+      - name: Show Xcode project information
+        working-directory: dospad-source
+        run: |
+          xcodebuild -list -project dospad.xcodeproj
+
+      - name: Build K-DOS for iPhone
+        working-directory: dospad-source
+        run: |
+          xcodebuild \
+            -project dospad.xcodeproj \
+            -scheme iDOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Validate built K-DOS app (no binary upload)
+        run: |
+          set -euo pipefail
+          APP_PATH="dospad-source/build/Build/Products/Release-iphoneos/iDOS.app"
+          test -d "$APP_PATH"
+          python3 - "$APP_PATH" <<'PY'
+          import json
+          import plistlib
+          import sys
+          from pathlib import Path
+
+          app = Path(sys.argv[1])
+          with (app / "Info.plist").open("rb") as stream:
+              info = plistlib.load(stream)
+
+          assert info.get("CFBundleDisplayName") == "K-DOS", "Unexpected app display name"
+          assert info.get("CFBundleIdentifier") == "com.kyde88.kdos", "Unexpected bundle identifier"
+
+          required = [
+              "default.idostheme/assets/kdos-monitor-1600x900.png",
+              "default.idostheme/assets/kdos-monitor-1800x900.png",
+              "default.idostheme/assets/kdos-portrait-900x1600.png",
+              "default.idostheme/assets/kdos-portrait-900x1800.png",
+              "default.idostheme/assets/kdos-cd-drive.png",
+              "configs/kbd11x5_kdos_land.json",
+              "configs/kbd11x5_kdos_land_fn.json",
+              "configs/kbd11x6_kdos_portrait.json",
+              "configs/kbd11x6_kdos_portrait_fn.json",
+          ]
+          for relative in required:
+              if not (app / relative).is_file():
+                  raise SystemExit(f"Missing built K-DOS resource: {relative}")
+
+          settings = list(app.rglob("Root.plist"))
+          if not settings:
+              raise SystemExit("Settings Root.plist was not found in the built app.")
+          credits_text = "\n".join(path.read_text(errors="replace") for path in settings)
+          for expected in (
+              "https://github.com/kyde88/K-DOS",
+              "davidegabri@gmail.com",
+              "K-DOS source code",
+          ):
+              if expected not in credits_text:
+                  raise SystemExit(f"Missing expected credits text: {expected}")
+
+          print("K-DOS app bundle, branding, keyboard resources and credits validated.")
+          print("No IPA, app archive or binary artifact was packaged or uploaded.")
+          PY
