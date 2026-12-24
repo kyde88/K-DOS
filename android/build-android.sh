@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 META="$ROOT/android/upstream.json"
 PIN="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["upstream_commit"])' "$META")"
 UPSTREAM_URL="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["upstream_repository"])' "$META")"
-UPSTREAM_DIR="$K_DOS_ANDROID_UPSTREAM_DIR"
+UPSTREAM_DIR="$(printenv K_DOS_ANDROID_UPSTREAM_DIR 2>/dev/null || true)"
 if [ -z "$UPSTREAM_DIR" ]; then
   UPSTREAM_DIR="$ROOT/build/kdos-android-upstream"
 fi
@@ -24,7 +24,7 @@ if [ ! -d "$UPSTREAM_DIR/.git" ]; then
   git clone --filter=blob:none "$UPSTREAM_URL" "$UPSTREAM_DIR"
 fi
 
-git -C "$UPSTREAM_DIR" fetch --filter=blob:none origin "$PIN"
+git -C "$UPSTREAM_DIR" fetch --filter=blob:none origin main
 git -C "$UPSTREAM_DIR" checkout --detach "$PIN"
 
 python3 "$ROOT/branding/k-dos/android/apply-kdos-android.py" \
