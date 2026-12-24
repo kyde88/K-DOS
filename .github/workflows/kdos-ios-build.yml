@@ -8,6 +8,7 @@ on:
       - k-dos/branding-base
     paths:
       - "branding/k-dos/**"
+      - "!branding/k-dos/android/**"
       - ".github/workflows/kdos-ios-build.yml"
 
 jobs:
