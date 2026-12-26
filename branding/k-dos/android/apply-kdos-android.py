@@ -102,9 +102,29 @@ def main() -> int:
                  "<string name=\"app_name\">K-DOS</string>")
     replace_once(strings,
                  "https://github.com/whereq/whereq-dosbox/blob/main/docs/PRIVACY.md",
-                 "https://github.com/kyde88/K-DOS/blob/main/PRIVACY.md")
+                 "https://github.com/kyde88/K-DOS/blob/main/docs/PRIVACY.md")
     replace_once(strings, "https://github.com/whereq/whereq-dosbox",
                  "https://github.com/kyde88/K-DOS")
+
+    # The upstream JVM test checks the policy file, app ID and in-app link
+    # against each other. Carry the canonical K-DOS policy into that checkout.
+    privacy_source = repo_root / "docs" / "PRIVACY.md"
+    privacy_target = upstream / "docs" / "PRIVACY.md"
+    if not privacy_source.is_file():
+        raise SystemExit(f"Missing K-DOS privacy policy: {privacy_source}")
+    privacy_target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(privacy_source, privacy_target)
+
+    privacy_test = upstream / "android" / "app" / "src" / "test" / "java" / "com" / "whereq" / "dosbox" / "PrivacyPolicyTest.kt"
+    if not privacy_test.is_file():
+        raise SystemExit(f"Missing upstream privacy test: {privacy_test}")
+    privacy_test_text = privacy_test.read_text(encoding="utf-8")
+    privacy_test_text = privacy_test_text.replace("com.whereq.dosbox", "com.kyde88.kdos")
+    privacy_test_text = privacy_test_text.replace(
+        "https://github.com/whereq/whereq-dosbox",
+        "https://github.com/kyde88/K-DOS",
+    )
+    privacy_test.write_text(privacy_test_text, encoding="utf-8")
 
     version_file = upstream / "VERSION"
     version_file.write_text("0.1.0.0\n", encoding="utf-8")
@@ -122,6 +142,14 @@ def main() -> int:
         for old, new in replacements.items():
             text = text.replace(old, new)
         path.write_text(text, encoding="utf-8")
+
+    # The upstream contrast tests describe the original dark charcoal keys.
+    # K-DOS deliberately uses light beige and amber key fills, so assert the
+    # same accessibility invariant against the new palette.
+    remap_test = upstream / "android" / "app" / "src" / "test" / "java" / "com" / "whereq" / "dosbox" / "RemapOutlineTest.kt"
+    if not remap_test.is_file():
+        raise SystemExit(f"Missing upstream remap outline test: {remap_test}")
+    remap_test.write_text("package com.whereq.dosbox\n\nimport com.whereq.dosbox.GameModeView.Companion.COLOR_GOLD\nimport com.whereq.dosbox.GameModeView.Companion.COLOR_KEY\nimport com.whereq.dosbox.GameModeView.Companion.COLOR_KEY_ARMED\nimport com.whereq.dosbox.GameModeView.Companion.COLOR_KEY_DARK\nimport com.whereq.dosbox.GameModeView.Companion.COLOR_TEXT_ON_GOLD\nimport org.junit.Assert.assertEquals\nimport org.junit.Assert.assertNotEquals\nimport org.junit.Assert.assertTrue\nimport org.junit.Test\n\n/**\n * The outline that marks a button as remappable.\n *\n * The remap mode outlines the buttons that can be remapped, so the outline\n * has to be visible on the chip it marks. The FIRE chip is filled with the\n * gold, and a gold outline on a gold chip is invisible - the button looks\n * like any other one, and the user does not know it can be remapped.\n *\n * The rule is therefore: the outline contrasts with the fill, and it is\n * chosen by the luminance of the fill.\n *\n * This is a JVM test on purpose: the rule is arithmetic, and arithmetic does\n * not need a device.\n */\nclass RemapOutlineTest {\n\n    @Test\n    fun theGoldChipGetsADarkOutline() {\n        // The bug this rule exists for: gold on gold is invisible.\n        assertEquals(\n            \"the gold FIRE chip should get a dark outline\",\n            COLOR_TEXT_ON_GOLD,\n            GameModeView.outlineFor(COLOR_GOLD)\n        )\n    }\n\n    @Test\n    fun theBeigeKeysGetTheDarkOutline() {\n        assertEquals(\n            \"the beige key should get a dark outline\",\n            COLOR_TEXT_ON_GOLD,\n            GameModeView.outlineFor(COLOR_KEY)\n        )\n        assertEquals(\n            \"the darker beige key should get a dark outline\",\n            COLOR_TEXT_ON_GOLD,\n            GameModeView.outlineFor(COLOR_KEY_DARK)\n        )\n        assertEquals(\n            \"the amber armed key should get a dark outline\",\n            COLOR_TEXT_ON_GOLD,\n            GameModeView.outlineFor(COLOR_KEY_ARMED)\n        )\n    }\n\n    @Test\n    fun noChipEverGetsAnOutlineOfItsOwnColour() {\n        // The invariant the bug broke: the outline is never the fill.\n        for (fill in listOf(COLOR_GOLD, COLOR_KEY, COLOR_KEY_DARK, COLOR_KEY_ARMED)) {\n            assertNotEquals(\n                \"the outline must not be the colour of the chip it marks\",\n                fill,\n                GameModeView.outlineFor(fill)\n            )\n        }\n    }\n\n    @Test\n    fun theKDosBeigeAndAmberKeyColorsAreLight() {\n        assertTrue(\"the K-DOS amber should read as light\", GameModeView.isLight(COLOR_GOLD))\n        assertTrue(\n            \"the beige key colour should read as light\",\n            GameModeView.isLight(COLOR_KEY)\n        )\n        assertTrue(\n            \"the lighter bezel key colour should read as light\",\n            GameModeView.isLight(COLOR_KEY_DARK)\n        )\n        assertTrue(\n            \"the armed amber key colour should read as light\",\n            GameModeView.isLight(COLOR_KEY_ARMED)\n        )\n    }\n\n    @Test\n    fun theKDosAmberIsAboveTheLightThreshold() {\n        // K-DOS uses a lighter, more muted amber than the upstream blue/black\n        // gamepad palette. Its channel average is now above the old threshold;\n        // the important invariant is that the weighted luminance also classifies\n        // this accent as light, so remap mode selects a contrasting dark outline.\n        val r = (COLOR_GOLD shr 16) and 0xFF\n        val g = (COLOR_GOLD shr 8) and 0xFF\n        val b = COLOR_GOLD and 0xFF\n        val average = (r + g + b) / 3\n        assertTrue(\n            \"the K-DOS amber should be brighter than the old threshold\",\n            average > 140\n        )\n        assertTrue(\n            \"the weighted luminance should read K-DOS amber as light\",\n            GameModeView.isLight(COLOR_GOLD)\n        )\n    }\n}\n", encoding="utf-8")
 
     # Keep K-DOS as the visible app identity while retaining explicit
     # attribution to the upstream Android port in the license screen.
