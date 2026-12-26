@@ -4,8 +4,7 @@
 
 K-DOS brings a classic DOS prompt, phosphor-green text, a custom touch keyboard and a warm beige CRT-inspired interface to mobile devices. The repository contains **two native platform builds** with separate emulator integrations and independent build workflows.
 
-[![iOS build](https://github.com/kyde88/K-DOS/actions/workflows/kdos-ios-build.yml/badge.svg?branch=main)](https://github.com/kyde88/K-DOS/actions/workflows/kdos-ios-build.yml)
-[![Android build](https://github.com/kyde88/K-DOS/actions/workflows/kdos-android-build.yml/badge.svg?branch=main)](https://github.com/kyde88/K-DOS/actions/workflows/kdos-android-build.yml)
+**Build workflows:** [iOS / Xcode](.github/workflows/kdos-ios-build.yml) · [Android / NDK](.github/workflows/kdos-android-build.yml)
 
 ## Platform status
 
