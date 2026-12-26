@@ -1,6 +1,6 @@
 # K-DOS for Android
 
-**Status: port in development. No APK or AAB is published yet.**
+**Status: native Android port in development. The first debug APK has been built and passed CI validation; no APK or AAB is published yet.**
 
 This Android implementation is a separate native port. It does not convert the iOS IPA and does not reuse the iOS Xcode project.
 
@@ -54,7 +54,7 @@ The first automated build pipeline is now in the repository:
 3. Choose **Run workflow**.
 4. Leave `upload_debug_apk` disabled for a build-only validation, or enable it only when you explicitly want a temporary debug APK artifact.
 
-The workflow builds the emulator for all three ABIs, checks 16 KB ELF page alignment, runs the upstream JVM unit tests, verifies the Android application ID and icon label, and validates the DOS configuration. It uploads no binary by default. When explicitly enabled, it uploads a debug-only APK with one-day retention; because this repository is public, treat that artifact as publicly accessible.
+The first successful CI build compiled the debug APK for all three ABIs, checked 16 KB ELF page alignment, passed the JVM unit tests, verified the Android application ID and app label, and validated the DOS configuration. The APK was not uploaded: artifact upload is disabled by default. When explicitly enabled, it uploads a debug-only APK with one-day retention; because this repository is public, treat that artifact as publicly accessible.
 
 ### Local Linux / WSL build
 
@@ -92,4 +92,4 @@ This is a debug APK for installation and testing, not a Play Store release. A se
 
 ## Current limitation
 
-The Android scripts and build workflow are now present, but the first APK has not yet been built and installed on a physical device. The CRT monitor overlay, final touch/keyboard adjustments and real-device validation are still required before considering the Android version complete.
+The first Android debug APK has been built and all automated CI checks have passed, but it has not yet been installed and tested on a physical device. The full K-DOS CRT monitor presentation, final touch/keyboard adjustments and real-device validation are still required before considering the Android version complete.
