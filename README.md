@@ -110,6 +110,10 @@ K-DOS is built on the upstream DOSPad/DOSBox project. The [DOSPad README](https:
 - The K-DOS artwork generator creates original K-DOS-themed artwork; the K-DOS wordmark is not the Microsoft MS-DOS logo.
 - This project is not affiliated with or endorsed by Microsoft, the DOSBox Team or the DOSPad author.
 
+## Privacy
+
+The current policy is available at [`docs/PRIVACY.md`](docs/PRIVACY.md).
+
 ## Contributing and support
 
 Bug reports, corrections and suggestions are welcome through [GitHub Issues](https://github.com/kyde88/K-DOS/issues).
