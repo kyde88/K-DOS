@@ -1,76 +1,72 @@
-# K-DOS
+# K-DOS — DOS emulator for iOS and Android
 
-**A retro-styled DOS environment for iPhone, inspired by beige PCs of the 1990s.**
+**A retro DOS environment for iPhone, iPad and Android, inspired by the beige PCs of the 1990s.**
 
-K-DOS is a customized iOS build configuration based on [DOSPad](https://github.com/litchie/dospad), which ports [DOSBox](https://www.dosbox.com/) to iOS using SDL. This repository contains the K-DOS branding, keyboard layouts, emulator configuration, theme scenes, artwork generator, source-patching script and build workflow.
+K-DOS brings a classic DOS prompt, phosphor-green text, a custom touch keyboard and a warm beige CRT-inspired interface to mobile devices. The repository contains **two native platform builds** with separate emulator integrations and independent build workflows.
 
-> **Project status:** source and build instructions only. The iOS workflow builds and validates the app bundle on GitHub Actions, then discards the runner output. A separate native Android port is now in development; no APK or AAB is published yet.
+[![iOS build](https://github.com/kyde88/K-DOS/actions/workflows/kdos-ios-build.yml/badge.svg?branch=main)](https://github.com/kyde88/K-DOS/actions/workflows/kdos-ios-build.yml)
+[![Android build](https://github.com/kyde88/K-DOS/actions/workflows/kdos-android-build.yml/badge.svg?branch=main)](https://github.com/kyde88/K-DOS/actions/workflows/kdos-android-build.yml)
 
-## What K-DOS includes
+## Platform status
 
-- Beige CRT-inspired interface for portrait and landscape use.
-- Custom DOS keyboard layouts, including a dedicated Caps Lock key.
-- Touch-oriented controls and landscape gamepad overlays from the DOSPad base.
-- DOSBox configuration with `cycles=max`.
-- K-DOS artwork, theme and credits.
-- A repeatable iOS build workflow.
+| Platform | Implementation | Current status | Package |
+| --- | --- | --- | --- |
+| **iOS** | DOSPad / DOSBox 0.74-3 / SDL 1.2 | Build and validation workflow available | Unsigned `.app`; no IPA published |
+| **Android** | DOSBox r4305 / SDL 2.32.10 / Android NDK | Debug APK built and all CI checks passed; physical-device testing remains | Debug APK built by CI; no APK or AAB published |
 
-K-DOS is a general-purpose DOS environment. It does not include DOS games, operating-system files or other copyrighted game content.
+The iOS and Android implementations are **separate native builds**, not conversions of one another. Each platform has its own emulator integration, toolchain and GitHub Actions workflow.
 
-## Repository contents
+- [iOS build workflow](.github/workflows/kdos-ios-build.yml)
+- [Android build workflow](.github/workflows/kdos-android-build.yml)
+- [Android implementation and build guide](android/README.md)
 
-| Path | Purpose |
-| --- | --- |
-| `.github/workflows/kdos-ios-build.yml` | macOS/Xcode build and validation workflow; no binary upload |
-| `branding/k-dos/overrides/Resources/` | K-DOS settings, theme scenes, colors and keyboard layouts |
-| `branding/k-dos/generate-kdos-artwork.swift` | Generates the original K-DOS icon and CRT/CD-ROM artwork |
-| `branding/k-dos/apply-source-patches.py` | Applies K-DOS source changes to a DOSPad checkout |
-| `branding/k-dos/theme-palette.json` | K-DOS color palette |
-| `branding/k-dos/README.md` | Additional implementation and asset notes |
-| `android/` | Android port architecture, pinned DOSBox/SDL2 base and upstream license notes (in development) |
+## What K-DOS is
 
-The DOSPad source tree is fetched from the upstream repository at build time; it is not vendored in this repository.
+- A general-purpose DOS environment for mobile devices.
+- A 1990s beige CRT-inspired visual identity with a black terminal and green DOS prompt.
+- Custom touch controls and keyboard layouts.
+- DOSBox configuration tuned for the current K-DOS builds, including `cycles=max`.
+- A platform-specific build process for iOS and Android.
 
-## Build K-DOS for iOS
+K-DOS does **not** include commercial DOS games, MS-DOS system files, Windows files or other copyrighted game content. Users provide their own legally obtained software and data files.
 
-### Requirements
+## iOS version
 
-- A Mac running a compatible version of macOS.
-- Xcode and the iOS SDK.
-- Git, Swift and Python 3.
+The iOS implementation is based on [DOSPad](https://github.com/litchie/dospad), an iOS port of [DOSBox](https://www.dosbox.com/) using SDL 1.2.
 
-### Option 1: GitHub Actions
+The iOS workflow runs on macOS/Xcode, applies the K-DOS resources and source patches, builds the app bundle and validates the app name, bundle identifier, artwork, keyboard resources and credits.
+
+- App identifier: `com.kyde88.kdos`
+- Build workflow: [K-DOS iOS Build (no IPA release)](.github/workflows/kdos-ios-build.yml)
+- Output: unsigned iOS `.app` bundle.
+- The workflow does not package or upload an IPA. Installing on a physical iPhone requires signing with an appropriate Apple certificate and provisioning profile.
+
+### Build iOS with GitHub Actions
 
 1. Open the **Actions** tab.
 2. Select **K-DOS iOS Build (no IPA release)**.
 3. Choose **Run workflow**.
 
-The workflow checks out the K-DOS customization, downloads DOSPad, applies the K-DOS resources and source patches, and compiles the iOS app bundle with Xcode. It validates the app name, bundle identifier, artwork, keyboard resources and credits. It does **not** package or upload an IPA.
+To run the workflow in your own fork, fork this repository first. GitHub only lets users with write access run workflows in the original repository.
 
-To run the workflow yourself, fork this repository. GitHub only lets users with write access run workflows in the original repository; a fork gives you a repository where you have that access.
+### Local iOS build
 
-### Option 2: Prepare the source locally
+Requirements: a compatible Mac, Xcode, the iOS SDK, Git, Swift and Python 3.
 
-Clone this repository and the upstream DOSPad project:
+Clone K-DOS and DOSPad:
 
 ```bash
 git clone https://github.com/kyde88/K-DOS.git
 cd K-DOS
-
 git clone --depth 1 https://github.com/litchie/dospad.git dospad-source
 
-# Overlay K-DOS settings, themes, scenes and keyboard layouts.
 cp -R branding/k-dos/overrides/Resources/. dospad-source/Resources/
-
-# Generate K-DOS artwork and apply the source customizations.
 swift branding/k-dos/generate-kdos-artwork.swift dospad-source
 python3 branding/k-dos/apply-source-patches.py dospad-source
 
-# Set the app display name.
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName K-DOS" dospad-source/Resources/iDOS-Info.plist
 /usr/libexec/PlistBuddy -c "Set :CFBundleName K-DOS" dospad-source/Resources/iDOS-Info.plist
 
-# Give K-DOS its own app and thumbnail extension identifiers.
 python3 - <<'PY'
 from pathlib import Path
 
@@ -81,7 +77,6 @@ data = data.replace("com.litchie.idos3", "com.kyde88.kdos")
 project.write_text(data)
 PY
 
-# Compile an unsigned iOS app bundle.
 cd dospad-source
 xcodebuild \
   -project dospad.xcodeproj \
@@ -94,32 +89,82 @@ xcodebuild \
   build
 ```
 
-The build output is an **unsigned `.app` bundle**, not an installable IPA. Installing on a physical iPhone requires signing with a certificate and provisioning profile valid for that device. This repository intentionally does not distribute signing credentials or a prebuilt IPA.
+## Android version
 
-**Android status:** an Android-native port is being developed separately from the iOS Xcode project. Its selected DOSBox/SDL2 base, Android build targets and upstream licensing notes are documented in [`android/README.md`](android/README.md). No Android APK or AAB is available yet.
+The Android implementation is a **native Android port**. It does not convert the iOS IPA and does not use the iOS Xcode project.
+
+Its pinned technical base is [WhereQ-DOSBox](https://github.com/whereq/whereq-dosbox), using DOSBox r4305 from Em-DOSBox, SDL 2.32.10, Kotlin/AndroidX, Gradle, CMake and the Android NDK.
+
+- App identifier: `com.kyde88.kdos`
+- Build workflow: [K-DOS Android Build (debug)](.github/workflows/kdos-android-build.yml)
+- Android guide: [android/README.md](android/README.md)
+- DOSBox configuration: [android/config/dosbox.conf](android/config/dosbox.conf)
+
+The first K-DOS Android debug APK has been built successfully by GitHub Actions. The CI run also passed the 16 KB native-library alignment checks, Android unit tests and package/ABI verification. The APK was **not uploaded**: artifact upload is disabled by default. Physical-device testing and further CRT-interface refinement are still required.
+
+### Build Android with GitHub Actions
+
+1. Open the **Actions** tab.
+2. Select **K-DOS Android Build (debug, no public artifact by default)**.
+3. Choose **Run workflow**.
+4. Keep `upload_debug_apk` disabled for a build-only validation. Enable it only when you intentionally want a temporary debug APK artifact.
+
+This repository is public. Any artifact uploaded by GitHub Actions may be accessible to repository visitors, so do not enable the upload option for private or release builds.
+
+### Local Android build
+
+Requirements: Linux or WSL, Git, Python 3 with Pillow, JDK 21, Android SDK, Android NDK 30.0.16248370, CMake 3.31.6 and NASM.
+
+Set `ANDROID_SDK_ROOT` to the Android SDK directory, then run:
+
+```bash
+python3 -m pip install Pillow
+bash ./android/build-android.sh
+```
+
+The debug APK is written to:
+
+```text
+build/android/kdos-debug.apk
+```
+
+This is a test build, not a Google Play release. A signed APK for direct testing and an Android App Bundle (AAB) for Google Play will be prepared after physical-device validation. Signing keys and passwords must remain private and must never be committed.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `.github/workflows/kdos-ios-build.yml` | iOS/macOS build and validation |
+| `.github/workflows/kdos-android-build.yml` | Android/NDK build, unit tests and package checks |
+| `branding/k-dos/overrides/Resources/` | iOS settings, themes, scenes and keyboard layouts |
+| `branding/k-dos/generate-kdos-artwork.swift` | Original K-DOS artwork generator for iOS |
+| `branding/k-dos/apply-source-patches.py` | iOS source customizations for DOSPad |
+| `branding/k-dos/android/` | Android branding, icon generation and source patching |
+| `branding/k-dos/theme-palette.json` | Shared K-DOS visual palette |
+| `android/` | Android build scripts, DOSBox configuration and platform documentation |
+| `docs/PRIVACY.md` | Privacy policy |
+
+The upstream emulator source is fetched at build time from pinned or explicitly selected upstream repositories; it is not vendored in full in this repository.
 
 ## Licensing and third-party components
 
-K-DOS is built on the upstream DOSPad/DOSBox project. The [DOSPad README](https://github.com/litchie/dospad#license) states that its source code is released under GPLv2 and that its bundled images, audio and other assets are copyrighted for personal use and must not be redistributed without written permission.
+K-DOS is based on GPL-licensed emulator components. Preserve all original copyright and license notices and comply with the applicable source-distribution obligations when redistributing modified binaries.
 
-- The DOSPad/DOSBox-derived source and K-DOS source modifications are subject to GPLv2; the license text is included in [`COPYING`](COPYING).
-- Preserve upstream copyright and license notices when using or modifying the upstream source.
-- Review the upstream and component licenses before redistributing a modified build.
-- Do not redistribute DOSPad assets unless you have permission from their rights holders.
-- The Android port uses a separate GPL-2.0 Android DOSBox/SDL2 base. See [`android/UPSTREAM-NOTICES.md`](android/UPSTREAM-NOTICES.md) and retain all notices and corresponding source when distributing Android binaries. SDL2 retains its own zlib license.
-- The K-DOS artwork generator creates original K-DOS-themed artwork; the K-DOS wordmark is not the Microsoft MS-DOS logo.
-- This project is not affiliated with or endorsed by Microsoft, the DOSBox Team or the DOSPad author.
+- iOS: [DOSPad](https://github.com/litchie/dospad) and DOSBox. The DOSPad README states that its source is GPLv2 and that its bundled images, audio and other assets are copyrighted for personal use; do not redistribute those assets without written permission.
+- Android: [WhereQ-DOSBox](https://github.com/whereq/whereq-dosbox), DOSBox/Em-DOSBox and SDL2. See [android/UPSTREAM-NOTICES.md](android/UPSTREAM-NOTICES.md). Retain all notices and provide the complete corresponding source as required by the applicable licenses.
+- GPLv2 license text: [COPYING](COPYING).
+- K-DOS artwork uses an original K-DOS wordmark and does not reproduce the Microsoft MS-DOS logo.
 
-## Privacy
+This project is not affiliated with or endorsed by Microsoft, the DOSBox Team, the DOSPad author or the WhereQ-DOSBox authors.
 
-The current policy is available at [`docs/PRIVACY.md`](docs/PRIVACY.md).
+## Privacy and support
 
-## Contributing and support
+Read the [K-DOS Privacy Policy](docs/PRIVACY.md).
 
 Bug reports, corrections and suggestions are welcome through [GitHub Issues](https://github.com/kyde88/K-DOS/issues).
 
-For contact, write to **davidegabri@gmail.com**.
+Contact: **davidegabri@gmail.com**
 
 ---
 
-**Source repository:** [https://github.com/kyde88/K-DOS](https://github.com/kyde88/K-DOS)
+**Repository:** https://github.com/kyde88/K-DOS
